@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天谁7点？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(45deg, #FF6B6B 0%, #4ECDC4 15%, #45B7D1 30%, #96CEB4 45%, #FFEAA7 60%, #DDA0DD 75%, #98D8C8 90%, #F7DC6F 100%);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #1d1d1f;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            color: #1d1d1f;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4, #FFEAA7, #DDA0DD);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGradient 8s ease infinite;
+        }
+
+        @keyframes textGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .company-name {
+            font-size: 1.1em;
+            color: #86868b;
+            margin-bottom: 32px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .date-display {
+            font-size: 1.05em;
+            color: #515154;
+            margin-bottom: 32px;
+            font-weight: 500;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            display: inline-block;
+        }
+
+        .reporter-card {
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 25%, #45B7D1 50%, #96CEB4 75%, #FFEAA7 100%);
+            background-size: 300% 300%;
+            color: white;
+            padding: 40px 32px;
+            border-radius: 20px;
+            margin: 32px 0;
+            box-shadow: 0 20px 40px rgba(255, 107, 107, 0.3), 0 8px 24px rgba(78, 205, 196, 0.2), 0 4px 12px rgba(69, 183, 209, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: cardGradient 12s ease infinite;
+        }
+
+        @keyframes cardGradient {
+            0% { background-position: 0% 50%; }
+            33% { background-position: 100% 50%; }
+            66% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .reporter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .reporter-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: rotate 6s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .reporter-name {
+            font-size: 3.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .reporter-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .schedule-info {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            padding: 28px;
+            margin: 24px 0;
+            box-shadow: 0 8px 24px rgba(255, 107, 107, 0.1), 0 4px 12px rgba(78, 205, 196, 0.08), 0 2px 8px rgba(69, 183, 209, 0.06);
+            border: 2px solid;
+            border-image: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4) 1;
+            text-align: left;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .schedule-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .schedule-title {
+            font-size: 1.25em;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .week-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .week-type {
+            font-weight: 600;
+            color: white;
+            padding: 4px 12px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1);
+            background-size: 200% 200%;
+            border-radius: 8px;
+            font-size: 0.95em;
+            animation: weekTypeGradient 4s ease infinite;
+        }
+
+        @keyframes weekTypeGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .next-reporters {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 122, 255, 0.3) transparent;
+        }
+
+        .next-reporters::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .next-reporters::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .next-reporters::-webkit-scrollbar-thumb {
+            background: rgba(0, 122, 255, 0.3);
+            border-radius: 2px;
+        }
+
+        .next-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .next-item:last-child {
+            border-bottom: none;
+        }
+
+        .next-item:hover {
+            background: linear-gradient(90deg, rgba(255, 107, 107, 0.1), rgba(78, 205, 196, 0.1), rgba(69, 183, 209, 0.1));
+            border-radius: 8px;
+            padding-left: 8px;
+            padding-right: 8px;
+            transform: translateX(4px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 32px 24px;
+                margin: 16px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .reporter-name {
+                font-size: 2.8em;
+            }
+            
+            .schedule-info {
+                padding: 24px 20px;
+            }
+        }
+
+        /* 添加动画效果 */
+        .container {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reporter-card {
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 20px 40px rgba(255, 107, 107, 0.3), 0 8px 24px rgba(78, 205, 196, 0.2), 0 4px 12px rgba(69, 183, 209, 0.15);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 24px 48px rgba(255, 107, 107, 0.4), 0 12px 32px rgba(78, 205, 196, 0.3), 0 6px 16px rgba(69, 183, 209, 0.2);
+                transform: scale(1.02);
+            }
+            100% {
+                box-shadow: 0 20px 40px rgba(255, 107, 107, 0.3), 0 8px 24px rgba(78, 205, 196, 0.2), 0 4px 12px rgba(69, 183, 209, 0.15);
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>今天谁7点？</h1>
+        <div class="company-name">和创科技 AI产品部</div>
+        
+        <div class="date-display" id="currentDate"></div>
+        
+        <div class="reporter-card">
+            <div class="reporter-name" id="todayReporter"></div>
+            <div class="reporter-label">今日汇报人</div>
+        </div>
+        
+        <div class="schedule-info">
+            <div class="schedule-title">工作制度信息</div>
+            <div class="week-info">
+                <span>本周类型：</span>
+                <span class="week-type" id="weekType"></span>
+            </div>
+            <div class="week-info">
+                <span>工作日：</span>
+                <span id="workDays"></span>
+            </div>
+        </div>
+        
+        <div class="schedule-info">
+            <div class="schedule-title">接下来几天的汇报安排</div>
+            <div class="next-reporters" id="nextReporters"></div>
+        </div>
+    </div>
+
+    <script>
+        // 汇报人员列表
+        const reporters = ['陈文娜', '胡晓溪', '颜棽'];
+        
+        // 基准日期：2025年8月2日（星期六），胡晓溪汇报
+        const baseDate = new Date('2025-08-02');
+        const baseReporterIndex = 1; // 胡晓溪的索引
+        
+        // 当前周（2025年7月28日开始的这周）是大周
+        const currentBigWeekStart = new Date('2025-07-28'); // 这周一
+        
+        function isBigWeek(date) {
+            // 计算从基准大周开始过了多少周
+            const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+            const weeksPassed = Math.floor((date - currentBigWeekStart) / msPerWeek);
+            
+            // 大小周交替，偶数周是大周，奇数周是小周
+            return weeksPassed % 2 === 0;
+        }
+        
+        function isWorkDay(date) {
+            const dayOfWeek = date.getDay(); // 0=周日, 1=周一, ..., 6=周六
+            
+            // 判断是否在大周期间
+            if (isBigWeek(date)) {
+                // 大周：周一到周六工作（1-6）
+                return dayOfWeek >= 1 && dayOfWeek <= 6;
+            } else {
+                // 小周：周一到周五工作（1-5）
+                return dayOfWeek >= 1 && dayOfWeek <= 5;
+            }
+        }
+        
+        function getWeekType(date) {
+            if (isBigWeek(date)) {
+                return '大周';
+            } else {
+                return '小周';
+            }
+        }
+        
+        function getWorkDays(date) {
+            if (isBigWeek(date)) {
+                return '周一至周六';
+            } else {
+                return '周一至周五';
+            }
+        }
+        
+        function getWorkDaysBetween(startDate, endDate) {
+            let count = 0;
+            let currentDate = new Date(startDate);
+            
+            while (currentDate < endDate) {
+                if (isWorkDay(currentDate)) {
+                    count++;
+                }
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            return count;
+        }
+        
+        function getTodayReporter(date) {
+            if (!isWorkDay(date)) {
+                return null; // 非工作日不汇报
+            }
+            
+            // 如果是基准日期，直接返回基准汇报人
+            if (date.getTime() === baseDate.getTime()) {
+                return reporters[baseReporterIndex];
+            }
+            
+            const workDaysPassed = getWorkDaysBetween(baseDate, date);
+            const reporterIndex = (baseReporterIndex + workDaysPassed) % reporters.length;
+            return reporters[reporterIndex];
+        }
+        
+        function getNextWorkDay(date) {
+            let nextDay = new Date(date);
+            nextDay.setDate(nextDay.getDate() + 1);
+            
+            while (!isWorkDay(nextDay)) {
+                nextDay.setDate(nextDay.getDate() + 1);
+            }
+            
+            return nextDay;
+        }
+        
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            const weekDay = weekDays[date.getDay()];
+            
+            return `${year}年${month}月${day}日 ${weekDay}`;
+        }
+        
+        function updateDisplay() {
+            // 使用固定的测试日期：2025年8月2日（周六）
+            const today = new Date('2025-08-02');
+            
+            // 更新当前日期
+            document.getElementById('currentDate').textContent = formatDate(today);
+            
+            // 更新今日汇报人
+            const todayReporter = getTodayReporter(today);
+            const todayReporterElement = document.getElementById('todayReporter');
+            
+            if (todayReporter) {
+                todayReporterElement.textContent = todayReporter;
+            } else {
+                todayReporterElement.textContent = '今日休息';
+            }
+            
+            // 更新工作制度信息
+            document.getElementById('weekType').textContent = getWeekType(today);
+            document.getElementById('workDays').textContent = getWorkDays(today);
+            
+            // 更新接下来几天的汇报安排
+            const nextReportersElement = document.getElementById('nextReporters');
+            nextReportersElement.innerHTML = '';
+            
+            let currentDate = new Date(today);
+            let count = 0;
+            
+            while (count < 7) { // 显示接下来7个工作日
+                currentDate = getNextWorkDay(currentDate);
+                const reporter = getTodayReporter(currentDate);
+                
+                if (reporter) {
+                    const nextItem = document.createElement('div');
+                    nextItem.className = 'next-item';
+                    nextItem.innerHTML = `
+                        <span>${formatDate(currentDate)}</span>
+                        <span style="font-weight: bold; color: #667eea;">${reporter}</span>
+                    `;
+                    nextReportersElement.appendChild(nextItem);
+                    count++;
+                }
+            }
+        }
+        
+        // 页面加载时更新显示
+        updateDisplay();
+        
+        // 每分钟更新一次（以防跨日）
+        setInterval(updateDisplay, 60000);
+    </script>
+</body>
+</html>
